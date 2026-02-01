@@ -5,7 +5,6 @@ import { persist } from "zustand/middleware";
 import {AppwriteException,ID,Models } from "appwrite"
 
 import {account} from "@/models/client/config";
-import { Mode, stat } from "fs";
 
 
 export interface UserPrefs{
@@ -23,14 +22,16 @@ interface IAuthStore{
     login(email:string,password:string):Promise<{
         success:boolean; 
         error?:AppwriteException|null}>
-     createAccount(name:string , email:string,password:string):Promise<{
+    createAccount(name:string , email:string,password:string):Promise<{
         success:boolean; 
         error?:AppwriteException|null}>
- logout():Promise<void>
+    logout():Promise<void>
 }
-
+// promise<return object weather it is number or response object whatever>
 //interfaces because of ts
-
+//persist stores the data in local storage whenever refressh is  made data is restored
+// the key that is used" auth"
+// immer handles data immutably 
 export const useAuthStore=create<IAuthStore>()(
     persist(
         immer((set)=>({
@@ -58,7 +59,7 @@ export const useAuthStore=create<IAuthStore>()(
                     account.get<UserPrefs>(),account.createJWT()
 
                 ])
-                if(!user.prefs?.reputation)await account.updatePrefs<UserPrefs>({reputation:0});
+                if(user?.prefs?.reputation)await account.updatePrefs<UserPrefs>({reputation:0});
             return {success:true}
                 } catch (error) {
                 console.log("error in login in auth.ts")
@@ -92,3 +93,8 @@ export const useAuthStore=create<IAuthStore>()(
             }
         }
     ))
+
+// immer helps us to change the states directly without making new 
+// copies and then changing it it is mainly used with zustand
+// it is also library of react
+// inside method after set all functionalities are done
