@@ -54,6 +54,9 @@ export const useAuthStore=create<IAuthStore>()(
         },
         async login(email:string,password:string ){
             try {
+                const currentSession = await account.getSession("current").catch(() => null);
+                if (currentSession) return { success: true };
+
                 const session=await account.createEmailPasswordSession(email,password)
                 const [user,{jwt}]=await Promise.all([
                     account.get<UserPrefs>(),account.createJWT()
