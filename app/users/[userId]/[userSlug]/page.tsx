@@ -6,19 +6,24 @@ import NumberTicker from "@/components/magicui/number-ticker";
 import { answerCollection, db, questionCollection } from "@/models/name";
 import { Query } from "node-appwrite";
 
-const Page = async ({ params }: { params: { userId: string; userSlug: string } }) => {
-    const [user, questions, answers] = await Promise.all([
-        users.get<UserPrefs>(params.userId),
-        databases.listDocuments(db, questionCollection, [
-            Query.equal("authorId", params.userId),
-            Query.limit(1), // for optimization
-        ]),
-        databases.listDocuments(db, answerCollection, [
-            Query.equal("authorId", params.userId),
-            Query.limit(1), // for optimization
-        ]),
-    ]);
+type Props = {
+  params: Promise<{ userId: string; userSlug: string }>;
+};
 
+const Page = async ({ params }: Props) => {
+    const { userId, userSlug } = await params;
+
+    const [user, questions,answers] = await Promise.all([
+        users.get<UserPrefs>(userId), 
+        databases.listDocuments(db, questionCollection, [
+            Query.equal("authorId", userId),
+            Query.limit(1),
+        ]),
+    
+        databases.listDocuments(db, answerCollection, [
+            Query.equal("authorId", userId),
+            Query.limit(1), 
+        ]),]);
     return (
         <MagicContainer className={"flex h-125 w-full flex-col gap-4 lg:h-62.5 lg:flex-row"}>
             <MagicCard className="flex w-full cursor-pointer flex-col items-center justify-center overflow-hidden p-20 shadow-2xl">

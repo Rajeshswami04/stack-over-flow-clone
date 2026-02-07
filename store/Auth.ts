@@ -11,7 +11,7 @@ export interface UserPrefs{
     reputation:number
 }
 
-interface IAuthStore{
+export interface IAuthStore{
     session:Models.Session|null;
     jwt:string|null;
     user:Models.User<UserPrefs>|null;
@@ -47,7 +47,10 @@ export const useAuthStore=create<IAuthStore>()(
         async verifySession(){
             try {
                 const session=await account.getSession("current");
-                set({session})
+                const [user,{jwt}]=await Promise.all([
+                    account.get<UserPrefs>(),account.createJWT()
+                ])
+                set({session,user,jwt})
             } catch (error) {
                console.log("error in verifysession in auth.ts") 
             }
@@ -55,15 +58,22 @@ export const useAuthStore=create<IAuthStore>()(
         async login(email:string,password:string ){
             try {
                 const currentSession = await account.getSession("current").catch(() => null);
-                if (currentSession) return { success: true };
+                if (currentSession) {
+                    const [user,{jwt}]=await Promise.all([
+                        account.get<UserPrefs>(),account.createJWT()
+                    ])
+                    set({session:currentSession,user,jwt})
+                    return { success: true };
+                }
 
                 const session=await account.createEmailPasswordSession(email,password)
                 const [user,{jwt}]=await Promise.all([
                     account.get<UserPrefs>(),account.createJWT()
 
                 ])
-                if(user?.prefs?.reputation)await account.updatePrefs<UserPrefs>({reputation:0});
-            return {success:true}
+                if(!user?.prefs?.reputation)await account.updatePrefs<UserPrefs>({reputation:0});
+                set({session,user,jwt})
+                return {success:true}
                 } catch (error) {
                 console.log("error in login in auth.ts")
                 return {success:false , error:error instanceof AppwriteException?error:null}

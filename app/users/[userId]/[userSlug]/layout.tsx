@@ -6,14 +6,16 @@ import React from "react";
 import EditButton from "./EditButton";
 import Navbar from "./Navbar";
 import { IconClockFilled, IconUserFilled } from "@tabler/icons-react";
+import { notFound } from "next/navigation";
+import { AppwriteException } from "appwrite";
 
-const Layout = async ({
+export default async function Layout({
     children,
     params,
 }: {
     children: React.ReactNode;
-    params: { userId: string; userSlug: string };
-}) => {
+    params:{ userId: string; userSlug: string;}
+}){
     const user = await users.get<UserPrefs>(params.userId);
 
     return (
@@ -56,4 +58,4 @@ const Layout = async ({
     );
 };
 
-export default Layout;
+
